@@ -1,0 +1,117 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Juego Concéntrese - Filosofía</title>
+<style>
+    body { font-family: Arial, sans-serif; text-align: center; background-color: #f4f6f9; }
+    h1 { margin-top: 20px; }
+    .info { font-size: 18px; margin: 10px; }
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        width: 80%;
+        max-width: 800px;
+        margin: 20px auto;
+    }
+    .card {
+        background-color: #2c3e50;
+        color: white;
+        padding: 20px;
+        height: 120px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        border-radius: 10px;
+        font-size: 14px;
+    }
+    .revealed {
+        background-color: #ecf0f1;
+        color: #2c3e50;
+        cursor: default;
+    }
+</style>
+</head>
+<body>
+
+<h1>Juego Concéntrese - Filosofía</h1>
+<p>Encuentra las parejas correctas entre filósofo y concepto.</p>
+<div class="info">Intentos: <span id="attempts">0</span></div>
+
+<div class="grid" id="gameBoard"></div>
+
+<script>
+const pairs = [
+    ["Platón", "Dualismo: separación entre cuerpo y alma"],
+    ["Aristóteles", "El alma es forma del cuerpo; conocimiento por experiencia"],
+    ["René Descartes", "Pienso, luego existo; dualismo mente-cuerpo"],
+    ["John Locke", "Empirismo; mente como tabla rasa"],
+    ["David Hume", "Conocimiento basado en percepciones sensoriales"],
+    ["Immanuel Kant", "Síntesis entre empirismo y racionalismo"],
+    ["Sócrates", "Conócete a ti mismo; mayéutica"]
+];
+
+let cards = [];
+pairs.forEach(pair => {
+    cards.push({text: pair[0], match: pair[1]});
+    cards.push({text: pair[1], match: pair[0]});
+});
+
+cards.sort(() => 0.5 - Math.random());
+
+const board = document.getElementById("gameBoard");
+let firstCard = null;
+let secondCard = null;
+let lockBoard = false;
+let attempts = 0;
+
+cards.forEach(cardData => {
+    const card = document.createElement("div");
+    card.classList.add("card");
+    card.dataset.match = cardData.match;
+    card.innerText = "?";
+    card.addEventListener("click", () => revealCard(card, cardData.text));
+    board.appendChild(card);
+});
+
+function revealCard(card, text) {
+    if (lockBoard || card.classList.contains("revealed")) return;
+
+    card.innerText = text;
+    card.classList.add("revealed");
+
+    if (!firstCard) {
+        firstCard = card;
+    } else {
+        secondCard = card;
+        attempts++;
+        document.getElementById("attempts").innerText = attempts;
+        checkMatch();
+    }
+}
+
+function checkMatch() {
+    if (firstCard.dataset.match === secondCard.innerText) {
+        resetTurn();
+    } else {
+        lockBoard = true;
+        setTimeout(() => {
+            firstCard.innerText = "?";
+            secondCard.innerText = "?";
+            firstCard.classList.remove("revealed");
+            secondCard.classList.remove("revealed");
+            resetTurn();
+        }, 1000);
+    }
+}
+
+function resetTurn() {
+    [firstCard, secondCard, lockBoard] = [null, null, false];
+}
+</script>
+
+</body>
+</html>
